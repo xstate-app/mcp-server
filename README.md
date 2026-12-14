@@ -1,8 +1,15 @@
 # xstate MCP server
 
-An [MCP](https://modelcontextprotocol.io) server for [xstate](https://xstate.com), the business email service. It
-gives an AI app (Claude, Cursor, VS Code, Codex and others) tools to work with your xstate mail, calendar, files
-and contacts, using a personal API token.
+[![npm](https://img.shields.io/npm/v/@xstate-app/mcp?label=npm)](https://www.npmjs.com/package/@xstate-app/mcp)
+[![CI](https://github.com/xstate-app/mcp-server/actions/workflows/ci.yml/badge.svg)](https://github.com/xstate-app/mcp-server/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
+[![xstate-app/mcp-server MCP server](https://glama.ai/mcp/servers/xstate-app/mcp-server/badges/score.svg)](https://glama.ai/mcp/servers/xstate-app/mcp-server)
+
+The official [MCP](https://modelcontextprotocol.io) server for [xstate](https://xstate.com), the business email
+service. It gives an AI app (Claude, Claude Code, Cursor, VS Code with GitHub Copilot, Codex and others) tools to
+work with your xstate email, calendar, files and contacts: search and read mail, write drafts, send when you allow it,
+check and create calendar events, and search files. Access comes from a personal API token limited to the mailboxes
+and actions you choose.
 
 > **Not the state-machine library.** This is xstate the email service at [xstate.com](https://xstate.com). It is
 > unrelated to [XState](https://github.com/statelyai/xstate), the JavaScript state-machine library by Stately.
