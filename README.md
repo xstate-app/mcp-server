@@ -18,6 +18,22 @@ and contacts, using a personal API token.
 
 Both give the same tools with the same rules. Most people should use the hosted server.
 
+### One-click install (hosted server)
+
+These connect the hosted server. Each app sends you to xstate to sign in and choose what it may do.
+
+| App | Install |
+| - | - |
+| Claude | [Open Connectors in Claude](https://claude.ai/customize/connectors), search for **xstate** and click **Connect** |
+| ChatGPT | [Add xstate in ChatGPT](https://chatgpt.com/plugins/plugin_asdk_app_6b05556d747c81919e24b60d51f7a046) and click **Connect** |
+| Cursor | [Add xstate to Cursor](https://cursor.com/install-mcp?name=xstate&config=eyJ1cmwiOiJodHRwczovL21jcC54c3RhdGUuY29tL21jcCJ9) |
+| VS Code (GitHub Copilot) | [Install xstate in VS Code](https://vscode.dev/redirect?url=vscode%3Amcp%2Finstall%3F%257B%2522name%2522%253A%2522xstate%2522%252C%2522type%2522%253A%2522http%2522%252C%2522url%2522%253A%2522https%253A%252F%252Fmcp.xstate.com%252Fmcp%2522%257D) |
+
+Any other app that supports remote MCP servers can use `https://mcp.xstate.com/mcp` with OAuth sign-in. More in
+[xstate.com/docs/mcp](https://xstate.com/docs/mcp).
+
+To run this package instead, with a personal token, follow the quick start below.
+
 ## Quick start
 
 1. In xstate, open **Settings → Apps and API → Personal tokens** and click **Create token**.
