@@ -1,0 +1,40 @@
+name: Publish
+
+# Publishes to npm when a version tag is pushed: v1.2.3 must match "version" in package.json.
+#
+# Uses npm trusted publishing: npm trusts this workflow in this repository directly (configured on the package's
+# Settings → Trusted publishing page on npmjs.com), so no npm token is stored anywhere. Provenance is added
+# automatically: the package page shows which commit and workflow built it. See CONTRIBUTING.md.
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: read
+  id-token: write # lets npm verify this run; required for trusted publishing
+
+jobs:
+  publish:
+    # Trusted publishing works on GitHub-hosted runners only.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      # No dependency cache in a release build.
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          registry-url: https://registry.npmjs.org
+      - name: npm 11.5.1 or later (needed for trusted publishing)
+        run: npm install -g npm@^11.5.1 && npm --version
+      - name: The tag matches package.json
+        run: |
+          version="v$(node -p "require('./package.json').version")"
+          if [ "$version" != "$GITHUB_REF_NAME" ]; then
+            echo "Tag $GITHUB_REF_NAME does not match package.json ($version)"
+            exit 1
+          fi
+      - run: npm ci
+      - run: npm run check
+      - run: npm run build
+      - run: npm publish --access public

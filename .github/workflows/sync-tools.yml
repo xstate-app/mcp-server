@@ -1,0 +1,59 @@
+name: Sync tools
+
+# Keeps tools.json in step with xstate's public manifest. A change is never applied on its own: it becomes a pull
+# request for a maintainer to read, because a model follows tool descriptions as written (SECURITY.md).
+
+on:
+  schedule:
+    - cron: '17 6 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: sync-tools
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Fetch the manifest
+        run: |
+          node scripts/sync-tools.mjs | tee sync-summary.txt
+          node scripts/readme-tools.mjs
+      - name: Open or update the pull request
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if git diff --quiet -- tools.json README.md; then
+            echo "tools.json is up to date"
+            exit 0
+          fi
+          npm run check
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -B sync-tools
+          git add tools.json README.md
+          git commit -m "Update tools.json from xstate's manifest"
+          git push --force origin sync-tools
+          {
+            echo "xstate's public manifest (https://mcp.xstate.com/tools.json) differs from \`tools.json\`."
+            echo
+            grep '^- ' sync-summary.txt || true
+            echo
+            echo "Read the diff as a model would: a tool description is text an AI will follow. After merging, release a new version so people get the change."
+          } > pr-body.md
+          if gh pr view sync-tools --json state --jq .state 2>/dev/null | grep -q OPEN; then
+            gh pr edit sync-tools --body-file pr-body.md
+          else
+            gh pr create --head sync-tools --base main --title "Update tools.json from xstate's manifest" --body-file pr-body.md
+          fi

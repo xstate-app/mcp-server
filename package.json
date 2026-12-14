@@ -1,0 +1,51 @@
+{
+  "name": "@xstate-app/mcp",
+  "version": "0.1.0",
+  "description": "MCP server for xstate, the business email service: mail, calendar, files and contacts for AI apps, with a personal API token.",
+  "license": "MIT",
+  "type": "module",
+  "bin": {
+    "xstate-mcp": "dist/index.js"
+  },
+  "files": [
+    "dist",
+    "tools.json"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "mcpName": "com.xstate/xstate",
+  "homepage": "https://xstate.com/docs/mcp",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/xstate-app/mcp-server.git"
+  },
+  "bugs": {
+    "url": "https://github.com/xstate-app/mcp-server/issues"
+  },
+  "keywords": [
+    "mcp",
+    "model-context-protocol",
+    "mcp-server",
+    "email",
+    "calendar",
+    "contacts",
+    "business-email"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc --noEmit",
+    "test": "node --experimental-strip-types --no-warnings --test 'test/**/*.test.ts'",
+    "sync": "node scripts/sync-tools.mjs",
+    "readme": "node scripts/readme-tools.mjs",
+    "check": "npm run typecheck && npm test && node scripts/readme-tools.mjs --check",
+    "prepublishOnly": "npm run check && npm run build"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/server": "^2.5.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "typescript": "^7.0.2"
+  }
+}
