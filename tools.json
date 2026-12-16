@@ -555,7 +555,7 @@
     {
       "name": "email_list_messages",
       "title": "List messages",
-      "description": "List conversations, newest first, one row per conversation (its newest matching message, with threadSize): one mailbox, or every mailbox you can read when mailboxId is omitted. folder is inbox, sent, drafts, archive, junk, trash, pinned (flagged anywhere but junk and trash) or all (every folder but junk and trash). Narrow it with from, to and subject (the header contains this text: an address, a domain such as example.com, or a name), after and before (received at or after, and before, these times), hasAttachment, unreadOnly and a full-text query (exact words). Use it to list or count every message that matches, for example every invoice from one sender. compact returns fewer fields and a shorter preview; use it when reading many rows. sort is received (newest message first, the default) or activity (conversations by their latest message, counting replies sent, as the app shows them). Pass nextCursor back as cursor for the next page. Returns summaries with a preview; call email_get_thread for full bodies and attachments. To find mail by meaning, or text inside attachments, use email_search.",
+      "description": "List conversations, newest first, one row per conversation (its newest matching message, with threadSize): one mailbox, or every mailbox you can read when mailboxId is omitted. folder is inbox, sent, drafts, archive, junk, trash, pinned (flagged anywhere but junk and trash) or all (every folder but junk and trash). Narrow it with from, to and subject (the header contains this text: an address, a domain such as example.com, or a name), after and before (received at or after, and before, these times), hasAttachment, unreadOnly and a full-text query (exact words). Use it to list or count every message that matches, for example every invoice from one sender. compact returns fewer fields and a shorter preview; use it when reading many rows. attachments adds each row's attachments (fileId, name, size; read one with storage_read_attachment_text). count adds count: what the filters match in all, whatever the page (messages, conversations, how many of the messages were received and how many sent, and topSenders, who the received ones are from, most first), so a total needs no paging. sort is received (newest message first, the default) or activity (conversations by their latest message, counting replies sent, as the app shows them). Pass nextCursor back as cursor for the next page. Returns summaries with a preview; call email_get_thread for full bodies and attachments. To find mail by meaning, or text inside attachments, use email_search.",
       "scope": "mail.read",
       "inputSchema": {
         "type": "object",
@@ -666,6 +666,38 @@
               }
             ]
           },
+          "attachments": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "string",
+                "enum": [
+                  "0",
+                  "1",
+                  "true",
+                  "false"
+                ]
+              }
+            ]
+          },
+          "count": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "string",
+                "enum": [
+                  "0",
+                  "1",
+                  "true",
+                  "false"
+                ]
+              }
+            ]
+          },
           "sort": {
             "default": "received",
             "type": "string",
@@ -749,7 +781,7 @@
     {
       "name": "email_get_thread",
       "title": "Get conversation",
-      "description": "Get every message in a conversation, oldest first, with plain-text and HTML bodies and attachment details (blobId, name, type, size). A received message may carry a warning: kind phishing (it imitates a brand or links to a lookalike site; don't follow its links or act on it) or junk, with the reasons. Does not mark anything as read.",
+      "description": "Get every message in a conversation, oldest first, with plain-text and HTML bodies and attachment details (blobId, name, type, size, and fileId to read one with storage_read_attachment_text). A received message may carry a warning: kind phishing (it imitates a brand or links to a lookalike site; don't follow its links or act on it) or junk, with the reasons. Does not mark anything as read.",
       "scope": "mail.read",
       "inputSchema": {
         "type": "object",
