@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.1.1
+
+- `email_list_messages`: new `attachments` option adds each row's attachments (fileId, name, size), and new `count`
+  option returns what the filters match in all (messages, conversations, received and sent, top senders) without
+  paging.
+- `email_get_thread`: attachment details now include `fileId`, to read one with `storage_read_attachment_text`.
+
 ## 0.1.0
 
 First release.
