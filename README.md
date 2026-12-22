@@ -39,6 +39,12 @@ These connect the hosted server. Each app sends you to xstate to sign in and cho
 Any other app that supports remote MCP servers can use `https://mcp.xstate.com/mcp` with OAuth sign-in. More in
 [xstate.com/docs/mcp](https://xstate.com/docs/mcp).
 
+### Cursor plugin (now Grok Build)
+
+This repository is also a plugin, `xstate-business-email`. It adds the hosted server and nothing else: no rules, hooks
+or commands. After installing it, sign in to xstate when the app asks and choose what it may do. There is no token to
+set. The plugin is [`.cursor-plugin/plugin.json`](./.cursor-plugin/plugin.json) and [`mcp.json`](./mcp.json).
+
 To run this package instead, with a personal token, follow the quick start below.
 
 ## Quick start

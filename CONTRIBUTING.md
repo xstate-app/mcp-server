@@ -55,3 +55,6 @@ commit.
   by hand from a clean checkout (`npm ci && npm run check && npm run build && npm publish --access public`, with
   your 2FA code), then set up trusted publishing for every later version. That one version has no provenance.
 - **MCP Registry.** `mcpName` in `package.json` ties the npm package to the `com.xstate/xstate` registry entry.
+- **Cursor / Grok Build plugin.** `.cursor-plugin/plugin.json`, `mcp.json` and `assets/logo.svg` make this repository a
+  plugin for the hosted server. Its `version` is separate from the npm package's: raise it when one of those files
+  changes. They are not part of the npm package.
