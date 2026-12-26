@@ -212,6 +212,8 @@ Read, or Read and change.
 | `storage_search` | read | Find the passages that best answer a question, by meaning, across the files you can open (your My Files, the team folders and files shared with you; text, CSV, Markdown, JSON and PDF; any language) and the mail you can read (message bodies and attachments). |
 | `storage_write_text` | read and change | Replace a text file's contents, saved as a new version. |
 | `storage_create_text_file` | read and change | Create a text file (e.g. |
+| `storage_save_artifact` | read and change | Save a document, page or table you made as an artifact in xstate Storage, when the person asks to save or keep it in xstate. |
+| `storage_upload_address` | read and change | Get a one-time address to send a finished artifact file to, when the person asks to save or keep it in xstate and you can send files from a shell. |
 | `storage_list_versions` | read | A file's current version and the earlier ones still kept (the last 5, each for 30 days). |
 | `storage_restore_version` | read and change | Make an earlier version current again. |
 | `storage_list_access` | read | Who can open a file or folder: its owner, what everyone in the organization gets, people it is shared with, and what comes from folders above it. |
