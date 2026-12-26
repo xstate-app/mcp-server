@@ -555,7 +555,7 @@
     {
       "name": "email_list_messages",
       "title": "List messages",
-      "description": "List conversations, newest first, one row per conversation (its newest matching message, with threadSize): one mailbox, or every mailbox you can read when mailboxId is omitted. folder is inbox, sent, drafts, archive, junk, trash, pinned (flagged anywhere but junk and trash) or all (every folder but junk and trash). Narrow it with from, to and subject (the header contains this text: an address, a domain such as example.com, or a name), after and before (received at or after, and before, these times), hasAttachment, unreadOnly and a full-text query (exact words). Use it to list or count every message that matches, for example every invoice from one sender. compact returns fewer fields and a shorter preview; use it when reading many rows. attachments adds each row's attachments (fileId, name, size; read one with storage_read_attachment_text). count adds count: what the filters match in all, whatever the page (messages, conversations, how many of the messages were received and how many sent, and topSenders, who the received ones are from, most first), so a total needs no paging. sort is received (newest message first, the default) or activity (conversations by their latest message, counting replies sent, as the app shows them). Pass nextCursor back as cursor for the next page. Returns summaries with a preview; call email_get_thread for full bodies and attachments. To find mail by meaning, or text inside attachments, use email_search.",
+      "description": "List conversations, newest first, one row per conversation (its newest matching message, with threadSize): one mailbox, or every mailbox you can read when mailboxId is omitted. folder is inbox, sent, drafts, archive, junk, trash, pinned (flagged anywhere but junk and trash) or all (every folder but junk and trash). Narrow it with from, to and subject (the header contains this text: an address, a domain such as example.com, or a name), after and before (received at or after, and before, these times), hasAttachment, unreadOnly and a full-text query (exact words). Use it to list or count every message that matches, for example every invoice from one sender. compact returns fewer fields and a shorter preview; use it when reading many rows. attachments adds each row's attachments (fileId, name, size; read one with storage_read_attachment_text). count adds count: what the filters match in all, whatever the page (messages, conversations, how many of the messages were received and how many sent, and topSenders, who the received ones are from, most first), so a total needs no paging. sort is received (newest message first, the default) or activity (conversations by their latest message, counting replies sent, as the app shows them) or relevance (with query: where the words matched, sender first, then recipients, subject, then the text; each row says matchedOn). Pass nextCursor back as cursor for the next page. Returns summaries with a preview; call email_get_thread for full bodies and attachments. To find mail by meaning, or text inside attachments, use email_search.",
       "scope": "mail.read",
       "inputSchema": {
         "type": "object",
@@ -703,13 +703,13 @@
             "type": "string",
             "enum": [
               "received",
-              "activity"
+              "activity",
+              "relevance"
             ]
           },
           "cursor": {
             "type": "string",
-            "format": "date-time",
-            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+            "maxLength": 40
           },
           "limit": {
             "default": 50,
@@ -2475,7 +2475,7 @@
     {
       "name": "storage_list",
       "title": "List files",
-      "description": "List the top of a Storage view. view: \"personal\" (My Files), \"organization\" (team folders you can see), \"shared\" (items others shared with you) or \"trash\". Items have id, kind (folder/file), name, size, version and your role (viewer, editor or manager). Open a folder with storage_get_folder.",
+      "description": "List the top of a Storage view. view: \"personal\" (My Files), \"organization\" (team folders you can see), \"shared\" (items others shared with you), \"artifacts\" (documents, pages and tables saved from AI apps: your own and the ones shared with you; also returns pinned, the ones you pinned) or \"trash\". Items have id, kind (folder/file), name, size, version and your role (viewer, editor or manager). Open a folder with storage_get_folder.",
       "scope": "storage.read",
       "inputSchema": {
         "type": "object",
@@ -2487,6 +2487,7 @@
               "personal",
               "organization",
               "shared",
+              "artifacts",
               "trash"
             ]
           }
@@ -2553,7 +2554,7 @@
     {
       "name": "storage_create_folder",
       "title": "Create folder",
-      "description": "Create a folder inside parentId, or at the top of a space when parentId is left out: \"personal\" (My Files, private to you) or \"organization\" (a team folder everyone in the organization can view until you change it).",
+      "description": "Create a folder inside parentId, or at the top of a space when parentId is left out: \"personal\" (My Files, private to you) or \"organization\" (a team folder everyone in the organization can view until you change it). area \"artifacts\" without parentId makes it at the top of your Artifacts instead.",
       "scope": "storage.write",
       "inputSchema": {
         "type": "object",
@@ -2574,6 +2575,10 @@
               "personal",
               "organization"
             ]
+          },
+          "area": {
+            "type": "string",
+            "const": "artifacts"
           }
         },
         "required": [
@@ -2590,7 +2595,7 @@
     {
       "name": "storage_update_item",
       "title": "Rename or move file",
-      "description": "Rename a file or folder, or move it: parentId moves it into that folder; parentId null with space moves it to the top of My Files (\"personal\") or the team folders (\"organization\"). Needs editor access on both sides.",
+      "description": "Rename a file or folder, or move it: parentId moves it into that folder; parentId null with space moves it to the top of My Files (\"personal\") or the team folders (\"organization\"). Needs editor access on both sides. An artifact only moves between Artifacts folders (parentId null puts it at the top of Artifacts) and keeps its .md, .html or .csv ending.",
       "scope": "storage.write",
       "inputSchema": {
         "type": "object",
@@ -2744,7 +2749,7 @@
     {
       "name": "storage_read_text",
       "title": "Read file text",
-      "description": "Read a text file (CSV, Markdown, plain text, JSON) up to 1 MB, or the text of a PDF up to 25 MB. Returns the item (with its version) and text; truncated is true when the text was cut at 1 MB.",
+      "description": "Read a text file (CSV, Markdown, plain text, JSON) up to 1 MB, or the text of a PDF up to 25 MB. Returns the item (with its version) and text; truncated is true when the text was cut at 1 MB. An artifact can be read up to 2 MB.",
       "scope": "storage.read",
       "inputSchema": {
         "type": "object",
@@ -2810,7 +2815,7 @@
     {
       "name": "storage_write_text",
       "title": "Write file text",
-      "description": "Replace a text file's contents, saved as a new version. baseVersion is the version you read: if someone saved since, this fails with version_conflict; read it again and retry.",
+      "description": "Replace a text file's contents, saved as a new version. baseVersion is the version you read: if someone saved since, this fails with version_conflict; read it again and retry. Where an artifact's changes need approval, the new contents wait (item.waiting is set) and everyone keeps the current version until a person who manages it approves.",
       "scope": "storage.write",
       "inputSchema": {
         "type": "object",
@@ -2880,6 +2885,86 @@
       },
       "annotations": {
         "title": "Create text file",
+        "readOnlyHint": false,
+        "destructiveHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "storage_save_artifact",
+      "title": "Save artifact",
+      "description": "Save a document, page or table you made as an artifact in xstate Storage, when the person asks to save or keep it in xstate. text is the whole file: Markdown, HTML or CSV, up to 2 MB. Images from other sites do not show in xstate: an HTML page shows only images inside the file (data: addresses). For a page with images, or any finished file you can send from a shell, use storage_upload_address instead of writing it out here. A page the person will send as an email (a newsletter, an announcement) is sent by an xstate agent as it is, so write it for mail apps: lay it out with tables (role=\"presentation\"), put styles on each element, keep it 600px wide or less, and use no scripts, forms, video, SVG, flex or grid, and PNG or JPEG images with alt text. Write {First name} (or Company, Email, or any contact detail) where each person's own details go, {AI: what to write} where xstate should write a line for each person, and {Unsubscribe link} as the address of the unsubscribe link. name must end in .md, .html or .csv. folder is a folder in the person's Artifacts, by name or as a path like \"Clients/Acme\" (made if missing); folderId is an Artifacts folder by id (use it for a folder someone shared with them); leave both out for the top of Artifacts. Saving a name that already exists in that place adds a new version of that artifact and keeps its link, and so does passing itemId (name is then not needed). Returns the item, created (false when this was a new version of an existing artifact), url (where it opens in xstate) and status. status \"waiting\" means the folder requires approval: the save is kept but nobody else sees it until a person who manages the artifact approves it in xstate, so tell the person it is waiting, not published. lastRejection, when set, is the reviewer's note on the save before this one. An artifact starts private to the person: sharing it is theirs to do in xstate.",
+      "scope": "storage.write",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 180
+          },
+          "text": {
+            "type": "string",
+            "maxLength": 2097152
+          },
+          "folder": {
+            "type": "string",
+            "maxLength": 400
+          },
+          "folderId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "itemId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          }
+        },
+        "required": [
+          "text"
+        ]
+      },
+      "annotations": {
+        "title": "Save artifact",
+        "readOnlyHint": false,
+        "destructiveHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "storage_upload_address",
+      "title": "Get upload address",
+      "description": "Get a one-time address to send a finished artifact file to, when the person asks to save or keep it in xstate and you can send files from a shell. Use it for an HTML page with images in it, or any file too long to write out in storage_save_artifact. The file is Markdown, HTML or CSV, up to 5 MB. Put images inside an HTML file as data: addresses (base64) first: images from other sites do not show in xstate. A page meant to be sent as an email follows the rules in storage_save_artifact (tables, styles on each element, {First name}, {AI: …}, {Unsubscribe link}). name, folder, folderId and itemId work as in storage_save_artifact, and are fixed for this address. Then send the file as the body of a PUT to url; command shows how with curl. Nothing is saved until the file arrives. The address works once, for 10 minutes, and needs no sign-in: do not show it to anyone or put it in a file. replaces is the id of the artifact that gets a new version, or null for a new artifact. The answer to the PUT has the artifact id, created, url (where it opens in xstate) and status, which means what it does in storage_save_artifact: tell the person when it is \"waiting\". lastRejection, when set, is the reviewer's note on the save before this one. If the PUT is refused, its error says why, and the same address can be tried again until it ends. If your shell cannot reach the address, ask the person to upload the file on the Artifacts page.",
+      "scope": "storage.write",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 180
+          },
+          "folder": {
+            "type": "string",
+            "maxLength": 400
+          },
+          "folderId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "itemId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          }
+        },
+        "required": []
+      },
+      "annotations": {
+        "title": "Get upload address",
         "readOnlyHint": false,
         "destructiveHint": true,
         "openWorldHint": false
