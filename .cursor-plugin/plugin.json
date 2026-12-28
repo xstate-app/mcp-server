@@ -1,6 +1,7 @@
 {
   "name": "xstate-business-email",
-  "version": "1.0.0",
+  "displayName": "xstate: Business Email",
+  "version": "1.0.1",
   "description": "Official plugin for xstate, the business email service at xstate.com (not the XState state-machine library). Read and search mail, write drafts, check calendars, and find files and contacts through the hosted xstate MCP server, with browser sign-in.",
   "author": { "name": "xstate", "email": "hello@xstate.com" },
   "homepage": "https://xstate.com/docs/mcp",
